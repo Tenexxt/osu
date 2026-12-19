@@ -50,6 +50,10 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             distanceAddition *= calculateLinearSpacingPenalty(catchCurrent);
 
+            // For circle size 6 and above, increase difficuly as the size goes up.
+            if (circleSize >= 6)
+                distanceAddition *= 0.4 + (Math.Pow(circleSize, 2) / 25 * 0.375);
+
             distanceAddition *= calculateEdgeDashBonus(catchCurrent, catchLast, circleSize);
 
             // There is an edge case where horizontal back and forth sliders create "buzz" patterns which are repeated "movements" with a distance lower than
