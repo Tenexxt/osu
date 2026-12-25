@@ -28,6 +28,10 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             double distanceAddition = (DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510);
             double sqrtStrain = Math.Sqrt(weightedStrainTime);
 
+            // The catcherSize is the actual size of the catcher in game, multiplied by 10 to avoid small numbers.
+            // It's also increased by 1, to avoid complications in later caluclations.
+            double catcherSize = 11 - (circleSize - 1) + 1;
+
             // Direction change bonus.
             if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
             {
@@ -50,9 +54,10 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             distanceAddition *= calculateLinearSpacingPenalty(catchCurrent);
 
-            // For circle size 6 and above, increase difficuly as the size goes up.
-            if (circleSize >= 6)
-                distanceAddition *= 0.4 + (Math.Pow(circleSize, 2) / 25 * 0.375);
+            // Increase difficuly as CS goes up.
+            double circleSizeNerfStrength = 360;
+            // Base CS nerf on the catcherSize and circleSizeNerfStrength - the bigger the catcher is, the smaller the recieved bonus.
+            distanceAddition *= 1 + (Math.Pow(circleSize, 3) / (circleSizeNerfStrength * catcherSize));
 
             distanceAddition *= calculateEdgeDashBonus(catchCurrent, catchLast, circleSize);
 
